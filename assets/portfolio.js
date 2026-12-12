@@ -1,7 +1,8 @@
 function createPortfolioCard(item) {
     const card = document.createElement("figure");
+
     card.classList.add(
-        item.layout,
+        item.layout || "grid-span-1",
         "portfolio-card",
         "border-[#2554bb]",
         "border-2",
@@ -14,16 +15,54 @@ function createPortfolioCard(item) {
     image.alt = item.alt;
     image.loading = "lazy";
 
+    image.addEventListener("click", () => {
+
+    if(document.fullscreenElement === image){
+        document.exitFullscreen();
+    } else {
+        image.requestFullscreen();
+    }
+})
+
+    card.append(image);
+
     const caption = document.createElement("figcaption");
 
-    const title = document.createElement("h3");
-    title.textContent = item.title;
+    if (item.title) {
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+        caption.append(title);
+    }
 
-    const description = document.createElement("p");
-    description.textContent = item.description;
+    if (item.description) {
+        const description = document.createElement("p");
+        description.textContent = item.description;
+        caption.append(description);
+    }
 
-    caption.append(title, description);
-    card.append(image, caption);
+    if (item.link) {
+        const link = document.createElement("a");
+        link.href = item.link;
+        link.textContent = "Переглянути роботу";
+        link.classList.add("portfolio-link");
+        link.classList.add("hoveranim");
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        caption.append(link);
+    }
+
+    if (caption.hasChildNodes()) {
+        card.append(caption);
+    }
 
     return card;
 }
+
+const gallery = document.querySelector("[data-gallery]");
+
+if (gallery) {
+    const cards = portfolioItems.map(createPortfolioCard);
+    gallery.append(...cards);
+}
+
